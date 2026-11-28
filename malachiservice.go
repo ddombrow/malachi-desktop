@@ -55,6 +55,7 @@ type rpcProc struct {
 	sv      *rpc.Server    // for what the protocol does not carry (diff.go)
 	cancel  context.CancelFunc
 	cwd     string
+	scope   string // the session's memory scope (memory.go)
 	wmu     sync.Mutex
 	pmu     sync.Mutex
 	pending map[string]chan rpcResponse
@@ -169,8 +170,9 @@ func (m *MalachiService) Open(opts OpenOptions) error {
 	// With memory on, the session gets malachi-memory, served by this
 	// binary (memory.go). A "memory" server in the user's mcp.json wins.
 	var extra map[string]coding.MCPServerConfig
+	scope := projectScope(cwd)
 	if saved.Memory == "on" {
-		if cfg, err := memoryServerConfig(); err == nil {
+		if cfg, err := memoryServerConfig(scope); err == nil {
 			extra = map[string]coding.MCPServerConfig{memoryServerName: cfg}
 		} else {
 			application.Get().Event.Emit(evStderr, "memory is on but its server could not be set up: "+err.Error())
@@ -194,7 +196,7 @@ func (m *MalachiService) Open(opts OpenOptions) error {
 	outR, outW := io.Pipe()
 	ctx, cancel := context.WithCancel(context.Background())
 	sv := rpc.New(s, inR, outW)
-	p := &rpcProc{in: inW, sv: sv, cancel: cancel, cwd: cwd, pending: map[string]chan rpcResponse{}, done: make(chan struct{})}
+	p := &rpcProc{in: inW, sv: sv, cancel: cancel, cwd: cwd, scope: scope, pending: map[string]chan rpcResponse{}, done: make(chan struct{})}
 	m.mu.Lock()
 	m.proc = p
 	m.mu.Unlock()

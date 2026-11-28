@@ -90,10 +90,15 @@ func TestOpenInCodeMode(t *testing.T) {
 
 // With memory on, a session gets malachi-memory served by this binary,
 // through malachi's MCP manager and sandbox, and what the agent remembers
-// lands in the app's database.
+// lands in the app's database, in the session's project.
 func TestMemoryServerInSession(t *testing.T) {
 	isolateAppData(t)
-	cfg, err := memoryServerConfig()
+	cwd := t.TempDir()
+	scope := projectScope(cwd)
+	if scope != "project:"+cwd {
+		t.Fatalf("scope of %s = %q", cwd, scope)
+	}
+	cfg, err := memoryServerConfig(scope)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +113,7 @@ func TestMemoryServerInSession(t *testing.T) {
 		fake.Text("noted"),
 	)
 	s, err := coding.Open(coding.Options{
-		Cwd: t.TempDir(), Home: t.TempDir(), Settings: &coding.Settings{}, Provider: p,
+		Cwd: cwd, Home: t.TempDir(), Settings: &coding.Settings{}, Provider: p,
 		NoSession: true, Trust: "no",
 		ExtraMCPServers: map[string]coding.MCPServerConfig{memoryServerName: cfg},
 	})
@@ -140,11 +145,16 @@ func TestMemoryServerInSession(t *testing.T) {
 			t.Fatalf("tool error: %s", r.Text())
 		}
 	}
-	items, err := (&MalachiService{}).MemoryList("tabs", "", 10)
+	project := &MalachiService{proc: &rpcProc{cwd: cwd, scope: scope}}
+	items, err := project.MemoryList("tabs", "", 10, memoryViewSession)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 1 || items[0].Text != "prefers tabs over spaces" || len(items[0].Topics) != 1 {
+	if len(items) != 1 || items[0].Text != "prefers tabs over spaces" || len(items[0].Topics) != 1 || items[0].Scope != scope {
 		t.Fatalf("memories = %+v", items)
+	}
+	// With no project open, the panel's session view is global.
+	if items, err = (&MalachiService{}).MemoryList("tabs", "", 10, memoryViewSession); err != nil || len(items) != 0 {
+		t.Fatalf("global view = %+v, %v", items, err)
 	}
 }

@@ -42,6 +42,11 @@ export interface MemoryItem {
      * Unix ms
      */
     "created": number;
+
+    /**
+     * "global" or e.g. "project:github.com/ddombrow/malachi"
+     */
+    "scope": string;
 }
 
 /**
@@ -55,6 +60,12 @@ export interface MemoryState {
      * the database has been created
      */
     "exists": boolean;
+
+    /**
+     * Scope is the open session's: where the agent and the panel store new
+     * memories. Global with no session or in a project-less chat.
+     */
+    "scope": string;
 }
 
 /**

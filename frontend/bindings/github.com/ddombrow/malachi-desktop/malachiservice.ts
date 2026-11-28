@@ -54,39 +54,48 @@ export function ListSessions(cwd: string): $CancellablePromise<$models.SessionIn
 }
 
 /**
- * MemoryForget deletes a memory.
+ * MemoryForget deletes a memory in any scope: the panel shows them all.
  */
 export function MemoryForget(idText: string): $CancellablePromise<void> {
     return $Call.ByID(892582466, idText);
 }
 
 /**
- * MemoryList returns memories matching query (BM25 search) or about topic,
- * else the most recent, up to limit.
+ * MemoryList returns memories in view ("session" or "all") matching query
+ * (BM25 search) or about topic, else the most recent, up to limit.
  */
-export function MemoryList(query: string, topic: string, limit: number): $CancellablePromise<$models.MemoryItem[] | null> {
-    return $Call.ByID(2962899531, query, topic, limit);
+export function MemoryList(query: string, topic: string, limit: number, view: string): $CancellablePromise<$models.MemoryItem[] | null> {
+    return $Call.ByID(2962899531, query, topic, limit, view);
 }
 
 /**
- * MemoryRemember stores a memory the user typed into the panel.
+ * MemoryMove puts a memory in another scope: global, or the open session's.
  */
-export function MemoryRemember(text: string, topics: string[] | null): $CancellablePromise<string> {
-    return $Call.ByID(409767308, text, topics);
+export function MemoryMove(idText: string, global: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2643542314, idText, global);
 }
 
 /**
- * MemoryState reports whether memory is on and where the database is.
+ * MemoryRemember stores a memory the user typed into the panel, in the open
+ * session's scope, or global if global is set.
+ */
+export function MemoryRemember(text: string, topics: string[] | null, global: boolean): $CancellablePromise<string> {
+    return $Call.ByID(409767308, text, topics, global);
+}
+
+/**
+ * MemoryState reports whether memory is on, where the database is, and the
+ * open session's scope.
  */
 export function MemoryState(): $CancellablePromise<$models.MemoryState> {
     return $Call.ByID(3605686740);
 }
 
 /**
- * MemoryTopics lists every topic with its count.
+ * MemoryTopics lists every topic in view with its count.
  */
-export function MemoryTopics(): $CancellablePromise<$models.TopicCount[] | null> {
-    return $Call.ByID(130583);
+export function MemoryTopics(view: string): $CancellablePromise<$models.TopicCount[] | null> {
+    return $Call.ByID(130583, view);
 }
 
 /**

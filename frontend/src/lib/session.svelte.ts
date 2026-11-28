@@ -169,6 +169,7 @@ class Session {
       });
       this.cwd = cwd;
       this.open = true;
+      this.loadMemoryState(); // the memory scope follows the project
       await this.refreshAll();
     } catch (e: any) {
       this.error = String(e?.message ?? e);
@@ -363,6 +364,9 @@ class Session {
 
   memoryEnabled = $state(false);
   memoryPath = $state("");
+  // The open session's memory scope ("global" in a chat or with none open):
+  // where the agent and the panel store new memories.
+  memoryScope = $state("global");
   memoryVersion = $state(0); // bumped when the agent changes memories
 
   async loadMemoryState() {
@@ -370,6 +374,7 @@ class Session {
       const st = await MalachiService.MemoryState();
       this.memoryEnabled = st.enabled;
       this.memoryPath = st.path;
+      this.memoryScope = st.scope || "global";
     } catch {}
   }
 

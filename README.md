@@ -141,6 +141,21 @@ Support/malachi-desktop`); point a CLI malachi-memory's `MEMORY_DB_PATH`
 there to share it. malachi-memory opens it only around each call, so the
 panel, the app's sessions and other servers can use it at once.
 
+Memories are scoped by project. A session sees its project's memories and
+global ones, and stores in its project unless the agent marks a memory
+global (for preferences that apply everywhere); project-less chats are
+global. The project's scope comes from its git `origin` remote, so every
+clone shares one (`project:github.com/ddombrow/malachi`), or from its path
+without one. The app works it out when it opens the project and passes it
+to the server in `MEMORY_SCOPE`, since the sandboxed server cannot read the
+project itself. A `memory` server of your own in `mcp.json` gets no scope
+from the app; give it `MEMORY_SCOPE`, or `auto` if it may read the project.
+
+The panel shows what the agent sees in the open project, or every
+project's memories. Memories from elsewhere carry their scope; **→ global**
+and **→ project** move one, and **Everywhere** adds one globally. Memories
+saved before scopes are global; move the project-specific ones from here.
+
 ## macOS
 
 The window's title bar is hidden and the page runs under it; the sidebar
