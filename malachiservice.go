@@ -202,6 +202,12 @@ func (m *MalachiService) Open(opts OpenOptions) error {
 	m.mu.Unlock()
 
 	app := application.Get()
+	// A session file that ended in a torn entry was repaired: say so, for
+	// this session and any the server switches to.
+	if n := s.RecoveryNotice(); n != "" {
+		app.Event.Emit(evStderr, n)
+	}
+	sv.Stderr = noteWriter(func(n string) { app.Event.Emit(evStderr, n) })
 	served := make(chan string, 1)
 	go func() {
 		reason := "stopped"
@@ -255,6 +261,14 @@ func (m *MalachiService) Open(opts OpenOptions) error {
 		}
 	}()
 	return nil
+}
+
+// noteWriter passes each note the server writes to the log panel.
+type noteWriter func(string)
+
+func (w noteWriter) Write(b []byte) (int, error) {
+	w(strings.TrimRight(string(b), "\n"))
+	return len(b), nil
 }
 
 // resumable returns the session file to resume, or "" when there is

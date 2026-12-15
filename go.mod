@@ -3,7 +3,7 @@ module github.com/ddombrow/malachi-desktop
 go 1.27.1
 
 require (
-	github.com/ddombrow/malachi v0.14.1
+	github.com/ddombrow/malachi v0.26.0
 	github.com/ddombrow/malachi-memory v1.1.0
 	github.com/wailsapp/wails/v3 v3.1.0
 )
@@ -44,5 +44,6 @@ require (
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 	kernel.org/pub/linux/libs/security/libcap/psx v1.2.78 // indirect
 )

@@ -43,6 +43,13 @@ export interface Job {
   log: string;
 }
 
+// A command changed what git runs outside the sandbox (hooks, or
+// configuration naming a program).
+export interface GitHooksWarning {
+  repo: string;
+  changes: string[];
+}
+
 export interface Model {
   id: string;
   provider: string;
@@ -73,6 +80,10 @@ class Session {
   appVersion = $state(""); // the desktop app's
   error = $state("");
   stderr = $state<string[]>([]);
+
+  // Shown until dismissed or another project is opened: malachi reports
+  // each change only once.
+  gitHooks = $state<GitHooksWarning[]>([]);
 
   // transcript
   messages = $state<Message[]>([]);
@@ -155,6 +166,7 @@ class Session {
   async openProject(cwd: string, opts: { continue?: boolean; resume?: string } = {}) {
     this.error = "";
     this.stderr = [];
+    this.gitHooks = [];
     this.messages = [];
     this.toolRuns = {};
     this.running = false;
@@ -469,6 +481,9 @@ class Session {
         break;
       case "code_mode_changed":
         if (this.state) this.state.codeMode = e.codeMode;
+        break;
+      case "git_hooks_changed":
+        this.gitHooks.push({ repo: e.repo, changes: e.changes ?? [] });
         break;
     }
   }

@@ -15,7 +15,7 @@ import (
 type Settings struct {
 	Model    string `json:"model,omitempty"`    // "provider/model"
 	Thinking string `json:"thinking,omitempty"` // thinking level
-	CodeMode string `json:"codeMode,omitempty"` // off, on or explore
+	CodeMode string `json:"codeMode,omitempty"` // one of coding.CodeModes()
 	Memory   string `json:"memory,omitempty"`   // "on" gives sessions malachi-memory; default off
 }
 

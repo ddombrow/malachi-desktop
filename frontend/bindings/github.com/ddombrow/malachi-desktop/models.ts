@@ -132,7 +132,7 @@ export interface Settings {
     "thinking"?: string;
 
     /**
-     * off, on or explore
+     * one of coding.CodeModes()
      */
     "codeMode"?: string;
 

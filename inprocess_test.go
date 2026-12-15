@@ -75,16 +75,19 @@ func TestInProcessSandboxedCommand(t *testing.T) {
 
 // Sessions open straight in the saved code mode (malachi v0.9.2+).
 func TestOpenInCodeMode(t *testing.T) {
-	s, err := coding.Open(coding.Options{
-		Cwd: t.TempDir(), Home: t.TempDir(), Settings: &coding.Settings{},
-		Provider: fake.New(fake.Text("hi")), NoSession: true, Trust: "no", CodeMode: "explore",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	if got := s.CodeMode().Mode; got != "explore" {
-		t.Fatalf("code mode = %q, want explore", got)
+	for _, mode := range []string{"explore", "strict"} {
+		s, err := coding.Open(coding.Options{
+			Cwd: t.TempDir(), Home: t.TempDir(), Settings: &coding.Settings{},
+			Provider: fake.New(fake.Text("hi")), NoSession: true, Trust: "no", CodeMode: mode,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := s.CodeMode().Mode
+		s.Close()
+		if got != mode {
+			t.Fatalf("code mode = %q, want %s", got, mode)
+		}
 	}
 }
 

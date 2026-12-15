@@ -210,7 +210,7 @@
   const shortCwd = $derived(shortPath(s.cwd));
   const trust = $derived(s.state?.projectTrust);
   const sandbox = $derived(s.state?.sandbox);
-  // malachi's code mode (off, on, explore); the choice is remembered like
+  // malachi's code mode (off, on, explore, strict); the choice is remembered like
   // the model and thinking level.
   const codeMode = $derived(s.state?.codeMode);
   const codeModeTitle = $derived.by(() => {
@@ -220,6 +220,7 @@
       off: "the script tool is not offered",
       on: "the model may chain tool calls in scripts",
       explore: "the model explores only through scripts",
+      strict: "the model gets only the script tool; every other tool is reached through scripts",
     };
     let t = `Code mode ${c.mode}: ${what[c.mode] ?? c.mode}`;
     if (c.scripts) t += `\n${c.scripts} scripts (${c.failed} failed), ${c.calls} calls (${c.callErrors} failed) this session`;
@@ -353,6 +354,19 @@
         <div class="banner warn">
           {#if !sandbox.enabled}Sandbox is off: commands can reach everything you can.
           {:else}Sandbox unavailable: {sandbox.reason}{/if}
+        </div>
+      {/if}
+
+      {#if s.gitHooks.length}
+        <div class="banner warn">
+          <span>
+            {#each s.gitHooks as w}
+              <div>A command changed what git runs outside the sandbox in <code>{w.repo}</code>:</div>
+              {#each w.changes as c}<div>• {c}</div>{/each}
+            {/each}
+            <div>These run as you, unconfined, the next time you use git there. Look at them first.</div>
+          </span>
+          <button onclick={() => (s.gitHooks = [])}>Dismiss</button>
         </div>
       {/if}
 
