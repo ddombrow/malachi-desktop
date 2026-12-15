@@ -163,7 +163,7 @@ class Session {
     return this.openProject(this.chatDir);
   }
 
-  async openProject(cwd: string, opts: { continue?: boolean; resume?: string } = {}) {
+  async openProject(cwd: string, opts: { continue?: boolean; resume?: string; planMode?: boolean } = {}) {
     this.error = "";
     this.stderr = [];
     this.gitHooks = [];
@@ -178,6 +178,7 @@ class Session {
         resume: opts.resume ?? "",
         model: "",
         thinking: "",
+        planMode: opts.planMode ?? null,
       });
       this.cwd = cwd;
       this.open = true;
@@ -318,6 +319,14 @@ class Session {
     }
   }
 
+  // Plan mode (read-only workspace, no write or edit) belongs to the session
+  // and is not remembered: malachi keeps it across new and switched sessions,
+  // and refuses to change it while the agent works.
+  async setPlanMode(enabled: boolean) {
+    const d = await this.run("set_plan_mode", { enabled });
+    if (this.state && d) this.state.planMode = d.planMode;
+  }
+
   async setNetwork(enabled: boolean) {
     await this.run("set_network", { enabled });
     await this.refreshState();
@@ -397,7 +406,9 @@ class Session {
     this.memoryEnabled = on;
     if (this.open && !this.running) {
       const file = this.state?.sessionFile;
-      await this.openProject(this.cwd, file ? { resume: file } : {});
+      // Reopening must not drop plan mode and make the project writable.
+      const planMode = this.state?.planMode;
+      await this.openProject(this.cwd, file ? { resume: file, planMode } : { planMode });
     }
   }
 
@@ -481,6 +492,9 @@ class Session {
         break;
       case "code_mode_changed":
         if (this.state) this.state.codeMode = e.codeMode;
+        break;
+      case "plan_mode_changed":
+        if (this.state) this.state.planMode = e.planMode;
         break;
       case "git_hooks_changed":
         this.gitHooks.push({ repo: e.repo, changes: e.changes ?? [] });

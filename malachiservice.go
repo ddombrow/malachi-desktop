@@ -77,6 +77,9 @@ type OpenOptions struct {
 	Resume   string `json:"resume"`   // a session file path
 	Model    string `json:"model"`
 	Thinking string `json:"thinking"`
+	// PlanMode opens the session in plan mode or out of it; nil leaves it
+	// to malachi's settings.
+	PlanMode *bool `json:"planMode"`
 }
 
 // Info is what the frontend needs before a session is open.
@@ -184,6 +187,7 @@ func (m *MalachiService) Open(opts OpenOptions) error {
 		Model:           opts.Model,
 		ThinkingLevel:   opts.Thinking,
 		CodeMode:        codeMode,
+		PlanMode:        opts.PlanMode,
 		Continue:        opts.Continue && opts.Resume == "",
 		Resume:          opts.Resume,
 		ExtraMCPServers: extra,

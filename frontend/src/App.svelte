@@ -144,6 +144,10 @@
         return true;
       }
       case "trust": await s.setTrust(arg === "no" ? "untrusted" : "trusted", false); return true;
+      case "plan":
+        if (arg && arg !== "on" && arg !== "off") s.error = "usage: /plan [on|off]";
+        else await s.setPlanMode(arg ? arg === "on" : !planMode);
+        return true;
       case "diff": showDiff = !showDiff; return true;
     }
     return false;
@@ -167,6 +171,9 @@
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       submit(e.altKey && s.running ? "followUp" : "auto");
+    } else if (e.key === "Tab" && e.shiftKey) {
+      e.preventDefault();
+      s.setPlanMode(!planMode);
     } else if (e.key === "Escape" && s.running) {
       e.preventDefault();
       s.abort();
@@ -209,6 +216,7 @@
 
   const shortCwd = $derived(shortPath(s.cwd));
   const trust = $derived(s.state?.projectTrust);
+  const planMode = $derived(!!s.state?.planMode);
   const sandbox = $derived(s.state?.sandbox);
   // malachi's code mode (off, on, explore, strict); the choice is remembered like
   // the model and thinking level.
@@ -448,7 +456,7 @@
         {/if}
         <div class="box">
           <textarea bind:this={textarea} use:autosize bind:value={input} onkeydown={onKey} rows="1"
-            placeholder={s.running ? "Steer, or Esc to stop" : "How can I help?"}></textarea>
+            placeholder={s.running ? "Steer, or Esc to stop" : planMode ? "What should I plan?" : "How can I help?"}></textarea>
           {#if s.running}
             <button class="stop" onclick={() => s.abort()} title="Stop (Esc)">■</button>
           {:else}
@@ -477,6 +485,9 @@
         {:else if codeMode?.mode}
           <span class="tag" class:dim={codeMode.mode === "off"} title={codeModeTitle}>code: {codeMode.mode}</span>
         {/if}
+        <button class="pill" class:on={planMode} aria-pressed={planMode} disabled={s.running || s.compacting}
+          onclick={() => s.setPlanMode(!planMode)}
+          title="Plan mode: the project is read-only and the write and edit tools are off. Turning it on stops background jobs. (Shift+Tab in the message box)">plan {planMode ? "on" : "off"}</button>
         {#if sandbox?.enabled}
           <button class="pill" class:on={sandbox.network} onclick={() => s.setNetwork(!sandbox.network)}
             title="Network access for sandboxed commands">net {sandbox.network ? "on" : "off"}</button>

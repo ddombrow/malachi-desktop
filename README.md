@@ -103,7 +103,12 @@ longer exist are left out.
   queues a follow-up, **Esc** or ■ stops it.
 - Slash commands: `/new`, `/compact [note]`, `/model [provider/]id`,
   `/thinking level`, `/network on|off`, `/allow-read dir`, `/allow-write dir`,
-  `/trust yes|no`, `/diff`.
+  `/trust yes|no`, `/plan [on|off]`, `/diff`.
+- **Shift+Tab** in the message box, **plan** in the status bar or `/plan`
+  switches malachi's plan mode: the project becomes read-only and the write
+  and edit tools are off, so the agent can only investigate and propose.
+  It applies to the session, not to later launches, cannot be switched while
+  the agent works, and stops running background jobs when turned on.
 - The sidebar lists this project's saved sessions (click to switch),
   background jobs and MCP servers. The status bar holds the model and
   thinking pickers, the sandbox network toggle, the context meter, and

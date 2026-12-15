@@ -85,6 +85,12 @@ export interface OpenOptions {
     "resume": string;
     "model": string;
     "thinking": string;
+
+    /**
+     * PlanMode opens the session in plan mode or out of it; nil leaves it
+     * to malachi's settings.
+     */
+    "planMode": boolean | null;
 }
 
 /**
