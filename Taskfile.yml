@@ -35,6 +35,16 @@ tasks:
     cmds:
       - task: "{{.GOOS}}:run"
 
+  vet:
+    summary: Runs go vet with the build's tags
+    cmds:
+      - go vet -tags "{{.EXTRA_TAGS}}" ./...
+
+  test:
+    summary: Runs the Go tests with the build's tags
+    cmds:
+      - go test -tags "{{.EXTRA_TAGS}}" ./...
+
   install:desktop:
     summary: "Linux: installs the app to ~/.local/bin with its .desktop file and icons, so launchers and Wayland docks show its icon"
     platforms: [linux]

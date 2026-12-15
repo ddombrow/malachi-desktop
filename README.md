@@ -47,7 +47,13 @@ frontend/src/lib/
 go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0   # once
 wails3 dev      # hot-reload dev mode
 wails3 build    # bin/malachi-desktop
+wails3 task vet
+wails3 task test
 ```
+
+On Linux, use those tasks or pass `-tags gtk3` to `go vet` and `go test`
+yourself; without the tag Wails looks for webkitgtk-6.0. Both also need
+`frontend/dist`, which a build creates.
 
 The app's version is `info.version` in `build/config.yml`; it shows at the
 bottom of the sidebar with malachi's. After bumping it, run
